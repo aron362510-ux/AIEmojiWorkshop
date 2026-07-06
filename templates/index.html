@@ -1,0 +1,1636 @@
+<!--前端HTML+CSS+Javascript-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI表情包工坊</title>
+    <!--网页图标-->
+    <link rel="icon" href="../static/pics/EW-icon.png" type="image/png">
+    <!--CSS样式表-->
+    <style>
+        /*根样式*/
+        :root {
+            --primary-color: #030703;
+            --secondary-color: #3080de;
+            --tertiary-color: #c6c6c6;
+            --accent-color: #ff6b6b;
+        }
+        /*全局样式*/
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;/*盒模型选择border-box*/
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+        /*主体样式*/
+        body {
+            background-image: url("../static/pics/bj.jpg");/*设置背景图片*/
+            background-size: cover; /* 背景图片覆盖整个元素 */
+            background-position: center; /* 背景图片居中 */
+            background-repeat: no-repeat; /* 背景图片不重复 */
+            min-height: 100vh;
+            padding: 2rem;
+        }
+        /*总容器样式*/
+        .container {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            max-width: 1400px;
+            max-height: 90vh;
+            margin: 0 auto;
+            background: rgba(255,255,255,0.95);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);/*添加阴影效果*/
+            position: relative;
+        }
+        /*内容容器样式*/
+        .content-container {
+            display: flex;
+            background: rgba(255,255,255,0.95);
+            border-radius: 16px;
+            overflow: hidden;
+            position: relative;
+            flex-grow: 1;
+        }
+        /* 左侧表单区域 */
+        .form-container {
+            flex: 1;
+            transition: all 0.5s ease;
+            z-index: 1;
+            overflow-y: auto;
+            max-height: 90vh;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+        }
+        /* h1标题样式 */
+        h1 {
+            text-align: center;/* 将 <h1> 标签内文本在水平方向上居中显示 */
+            color: var(--primary-color);
+            margin: 1.5rem;/* 设置 <h1> 标签的外边距为 1.5 个根元素字体大小的距离。 */
+            font-size: 3rem;
+            display: flex;/* 将 <h1> 标签的显示模式设置为 flex（弹性布局）。 */
+            align-items: center; /* 在弹性布局中，使 <h1> 标签内的子元素在交叉轴（通常是垂直方向）上居中对齐。 */
+            justify-content: center;/* 在弹性布局中，使 <h1> 标签内的子元素在主轴（通常是水平方向）上居中对齐。 */
+            gap: 1rem; /* 设置 <h1> 标签内子元素之间的间距为 1 个根元素字体大小的距离。 */
+        }
+        /*在h1标题前后添加装饰元素*/
+        h1::after {
+            content: "💡";
+            font-size: 1.8rem;
+            animation: sparkle 2s infinite;/*添加sparkle动画效果*/
+        }
+        /*定义 sparkle 动画关键帧*/
+        @keyframes sparkle {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+        /*表单中一组的样式*/
+        .form-group{
+            margin: 15px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        /*表情组中h3标题样式*/
+        .form-group h3{
+            margin-bottom: 1rem;
+        }
+        /*参考图组样式*/
+        .reference-image{
+            display: flex;
+        }
+        /*选项容器样式*/
+        .option-container {
+            align-items: center;
+            margin: 15px 0;
+        }
+        /*更多选项容器样式*/
+        .more-option-container {
+            height: 0;
+            opacity: 0;
+            transition: all 0.1s;
+            overflow: hidden;
+            align-items: center;
+            margin: 0;
+        }
+        /*更多选项容器展示时样式*/
+        .more-option-container.show{
+            height: auto;   /* 高度自适应内容 */
+            opacity: 1;     /* 完全不透明 */
+        }
+        /*选项行样式*/
+        .options-row {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin:15px 0;
+        }
+        /*选项样式*/
+        .option-item {
+            display: flex;
+            align-items: center;
+        }
+        /*单选输入选项样式*/
+        .option-item input[type="radio"] {
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border: 2px solid #666;
+            border-radius: 50%;
+            margin-right: 8px;
+            cursor: pointer;
+            position: relative;
+        }
+        /*单选输入选项选择后样式*/
+        .option-item input[type="radio"]:checked::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 10px;
+            height: 10px;
+            background: var(--secondary-color);
+            border-radius: 50%;
+        }
+        /*配文输入框样式*/
+        .caption-input {
+            flex:1;
+            min-width: 100px;
+            padding: 6px;
+            border: 1px solid var(--tertiary-color);
+            border-radius: 4px;
+        }
+        /*配文输入框获得焦点时样式*/
+        .caption-input:focus{
+            border-color: var(--tertiary-color);
+            box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.1);
+            outline: none;/*隐藏轮廓线*/
+        }
+        /*其他输入框样式*/
+        .other-input{
+            min-width: 5rem;
+            max-width: 10rem;
+            height: 1.5rem;
+            width:6rem;
+            margin-left: 0.8rem;
+            padding: 0.3rem;
+            border-radius: 4px;
+            display: none;
+            outline: none;
+        }
+        /*其他选项选中时旁边的其他输入框样式*/
+        input[value="其他"]:checked ~ .other-input {
+            display: inline-block;
+        }
+        /*文本容器样式*/
+        .text-container {
+            align-items: center;
+            position: relative;
+            display: flex;
+        }
+        /*文本输入框样式*/
+        #text-input {
+            width: 100%;
+            min-height: 5rem;
+            padding: 0.8rem 0.8rem 2.4rem;
+            border: 1px solid var(--tertiary-color);
+            border-radius: 12px;
+            font-size: 1rem;
+            background: rgba(255,255,255,0.9);
+            resize: vertical; /* 允许垂直调整大小 */
+        }
+        /*文本输入框获得焦点时样式变化*/
+        #text-input:focus {
+            box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.1);
+            outline: none;/*隐藏轮廓线*/
+        }
+        /*字符计数器样式*/
+        .char-counter {
+            position: absolute;
+            bottom: 10px;
+            right: 15px;
+            color: #666;
+            font-size: 0.8em;
+            background: rgba(255, 255, 255, 0.8); /* 半透明背景 */
+            padding: 2px 5px;
+            border-radius: 3px;
+        }
+        /*字符计数器溢出时样式*/
+        .char-counter.limit-exceeded {
+            color: var(--accent-color);
+            font-weight: bold;
+        }
+        /*按钮容器样式*/
+        .btn-container{
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        /*按钮样式*/
+        .btn {
+            background: linear-gradient(135deg, var(--secondary-color), #0b5ed7);/*设置背景颜色线性渐变*/
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex; /* 将按钮的显示模式设置为块级元素flex */
+            margin: 1.5rem;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        /*按钮鼠标悬停时样式*/
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(26, 115, 232, 0.2);
+        }
+        /*展开更多按钮样式*/
+        .more-btn{
+            font-size: 0.8rem;
+            color: var(--tertiary-color);
+            cursor: pointer;
+            margin: 0 auto;
+        }
+        /*立即生成按钮样式*/
+        .quickGenerateButton{
+            font-size: 1rem;
+            color: var(--secondary-color);
+            text-shadow: 0 0 1px var(--secondary-color);
+            cursor: pointer;
+            margin-left: 0;
+            font-weight: bolder;  /*设置文字宽度*/
+        }
+        /*在生成按钮前添加装饰元素*/
+        #generateButton::before {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg,
+                transparent 25%,
+                rgba(255,255,255,0.2) 50%,
+                transparent 75%);/*设置背景颜色线性渐变*/
+            transform: rotate(45deg);/*顺时针旋转45度*/
+            animation: shine 3s infinite;/*添加shine动画效果*/
+        }
+        /*定义shine动画效果*/
+        @keyframes shine {
+            0% { transform: translateX(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) rotate(45deg); }
+        }
+        /*上传按钮样式*/
+        .upload-btn {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            border: 2px dashed var(--secondary-color);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: rgba(26, 115, 232, 0.05);
+            color: var(--secondary-color);
+            aspect-ratio: 1/1;
+            overflow: hidden;
+        }
+        /*上传按钮鼠标悬停时样式变化*/
+        .upload-btn:hover {
+            background: rgba(26, 115, 232, 0.1);
+            transform: scale(0.98);/*将元素缩小为原来尺寸的 98%*/
+        }
+        /*上传按钮中图片样式*/
+        .upload-btn img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;/*图片按比例缩放并裁剪填充容器*/
+        }
+        /*上传按钮被选择时样式*/
+        .upload-btn.selected{
+            border: none;
+        }
+        /*参考图像容器样式*/
+        .reference-images-container {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;/*自动换行*/
+        }
+        /*参考选项样式*/
+        .reference-item {
+            position: relative;
+            cursor: pointer;
+            width: 120px;
+            height: 120px;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            aspect-ratio: 1/1; /* 设置元素的宽高比为 1:1。 */
+        }
+        /*参考选项鼠标悬停时样式*/
+        .reference-item:hover {
+            transform: scale(0.98);/*将元素缩小为原来尺寸的 98%*/
+        }
+        /*参考选项中图片样式*/
+        .reference-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;/*图片按比例缩放并裁剪填充容器*/
+        }
+        /*参考选项加载容器样式*/
+        .reference-loading-container {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            justify-content: center;
+            align-items: center;
+            display: inline-flex;
+        }
+        /*参考选项加载容器样式*/
+        .reference-loading-container.invisible {
+            display: none;
+        }
+        /*参考选项加载文字样式*/
+        .reference-loading-text {
+            color: var(--tertiary-color);
+            text-align: center;
+            font-size: 0.8rem;
+            max-width: 50%;
+        }
+        /*参考选项加载动画样式*/
+        .reference-loading {
+            border: 5px solid var(--tertiary-color);
+            border-top: 5px solid var(--secondary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            width: 80%;
+            height: 80%;
+            position: absolute;
+        }
+        /*定义spin动画*/
+        @keyframes spin {
+            to { transform: rotate(1turn); }
+        }
+        /*移除按钮样式*/
+        .remove-btn {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            width: 24px;
+            height: 24px;
+            background: rgba(0,0,0,0.5);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer; /* 当鼠标悬停在按钮上时，将鼠标指针的样式变为手型，提示用户该元素是可点击的。 */
+            transition: all 0.2s; /* 为按钮的所有可过渡的属性添加过渡效果，过渡时间为 0.2 秒。*/
+        }
+        /*移除按钮鼠标悬停时样式变化*/
+        .remove-btn:hover {
+            background: var(--accent-color);
+        }
+        /* 右侧聊天区域容器样式 */
+        .chat-container {
+            position: absolute;
+            right: 0;
+            width: 0;
+            height: 100%;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            z-index: 3;
+            transform: translateX(100%);
+            transition: transform 0.5s ease;
+        }
+        /* 激活状态 */
+        .chat-container.active {
+            transform: translateX(0);
+            width: 40%;
+        }
+        /* 聊天区域顶栏样式 */
+        .chat-header {
+            background: var(--secondary-color);
+            padding: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        /* 聊天区域顶栏标题样式 */
+        .chat-headline{
+            color: white;
+            font-size: 1.4rem;
+            font-weight: 650;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 40px;
+        }
+        /* 关闭聊天区域按钮样式 */
+        .close-chat-btn {
+            background: transparent;
+            border: none;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 40px;
+            height: 40px;
+            border-radius: 20%;
+            display: flex;
+            align-items:center;
+            justify-content: center;
+        }
+        /* 关闭聊天区域按钮悬停时样式 */
+        .close-chat-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        /* 聊天记录区域样式 */
+        .chat-history {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            background: white;
+        }
+        /* 消息样式 */
+        .message {
+            max-width: 75%;
+            padding: 12px 18px;
+            border-radius: 18px;
+            margin-bottom: 10px;
+            position: relative;
+            animation: fadeIn 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        /* 定义fadeIn动画 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* 用户消息样式 */
+        .user-message {
+            background: rgba(40, 132, 238, 0.9);
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 5px;
+        }
+        /* 系统消息样式 */
+        .system-message {
+            background: rgba(228, 228, 228, 0.9);
+            color: #333;
+            align-self: flex-start;
+            border-bottom-left-radius: 5px;
+        }
+        /* 消息文字样式 */
+        .message-text{
+            white-space: pre-wrap; /* 合并空白符序列，自动换行，保留换行符 */
+            word-break: normal;
+            overflow-wrap: anywhere;
+            word-wrap: break-word; /* 允许长单词在需要时换行到下一行 */
+        }
+        /* 消息时间戳样式 */
+        .message-time {
+            font-size: 0.7rem;
+            opacity: 0.7;
+            margin-top: 5px;
+            text-align: right;
+        }
+        /* 输入区域样式 */
+        .input-area {
+            display: flex;
+            padding: 15px;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+        }
+        /* 消息输入框样式 */
+        #message-input {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 20px;
+            font-size: 1rem;
+            outline: none;
+        }
+        /* 发送按钮样式 */
+        #send-button {
+            background: var(--secondary-color);
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            margin-left: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        /* 发送按钮悬停样式 */
+        #send-button:hover {
+            background: #2980b9;
+            transform: scale(1.05);
+        }
+        /* 展开按钮样式 */
+        .expand-chat-btn {
+            position: absolute;
+            top: 50%;
+            right: 0;
+            transform: translateY(-50%);
+            width: 60px;
+            height: 60px;
+            background: transparent;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            z-index: 2;
+            opacity: 0;
+            pointer-events: none;
+        }
+        /* 展开按钮可视时样式 */
+        .expand-chat-btn.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        /* 展开按钮悬停时样式 */
+        .expand-chat-btn:hover {
+            transform: translateY(-50%) scale(1.1);
+            box-shadow: 0 7px 20px rgba(0,0,0,0.4);
+        }
+        /*历史记录容器样式*/
+        .history-container {
+            margin: 2rem 0;
+            padding: 1.5rem;
+            background: rgba(245, 245, 245, 0.5);
+            border-radius: 12px;
+        }
+        /*历史记录容器中h3标题样式*/
+        .history-container h3 {
+            color: #666;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;/*子元素间距*/
+        }
+        /*历史网格样式*/
+        .history-grid {
+            display: grid;/*使用网格布局*/
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));/*网格会自动创建尽可能多的列，每列的宽度至少为100像素，并且会平均分配容器的剩余空间*/
+            gap: 1rem;/*网格间距*/
+        }
+        /*历史项样式*/
+        .history-item {
+            position: relative;
+            transition: all 0.3s;
+            aspect-ratio: 1/1;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        /*参考图选中样式*/
+        .selected {
+            box-shadow: 0 0 0 3px var(--secondary-color);
+            transform: scale(0.98);
+        }
+        /*selected类后添加装饰元素*/
+        .selected::after {
+            content: "✓";
+            position: absolute;
+            bottom: 5px;
+            right: 5px;
+            background: var(--secondary-color);
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        /*结果网格样式*/
+        .result-grid {
+            display: grid;/*网格布局*/
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));/*网格会自动创建尽可能少的列，每列的宽度至少为 200 像素，并且会平均分配容器的剩余空间，以适应不同的屏幕尺寸和容器宽度。*/
+            gap: 1.5rem;
+            max-width: 600px;
+        }
+        /*表情包图片样式*/
+        .meme-img {
+            width: 100%;
+            aspect-ratio: 1/1;
+            object-fit: cover;/*图片按比例缩放并裁剪填充容器*/
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s;/*将transform过渡时间设置为0.3s*/
+        }
+        /*meme-img类鼠标悬停时样式变化*/
+        .meme-img:hover {
+            transform: scale(1.03);
+        }
+        /*表情包容器样式*/
+        .meme-container {
+            position: relative;
+            transition: all 0.3s;
+        }
+        /*下载层样式*/
+        .download-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.3);
+            border-radius: 12px;
+            opacity: 0;/*完全透明*/
+            transition: opacity 0.3s;/*将opacity过渡时间设置为0.3s*/
+            display: flex;/*弹性布局*/
+            align-items: center;/*子元素在交叉轴（通常是垂直方向）上居中对齐*/
+            justify-content: center;/*子元素在主轴（通常是水平方向）上居中对齐*/
+        }
+        /*meme-container类鼠标悬停时download-overlay类样式*/
+        .meme-container:hover .download-overlay {
+            opacity: 1;/*不透明*/
+        }
+        /*下载按钮样式*/
+        .download-btn {
+            width: 40px;
+            height: 40px;
+            background: rgba(255,255,255,0.9);
+            border: none;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            opacity: 0.9;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        /*下载按钮鼠标悬停时样式变化*/
+        .download-btn:hover {
+            transform: scale(1.1);
+            background: var(--secondary-color);
+            color: white;
+            opacity: 1;
+        }
+        /*下载按钮中<svg>元素样式*/
+        .download-btn svg {
+            width: 24px;
+            height: 24px;
+            fill: var(--secondary-color);
+        }
+        /*下载按钮鼠标悬停时<svg>元素样式*/
+        .download-btn:hover svg {
+            fill: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>
+            <img src="../static/pics/EW-icon.png" alt="" style="height: 1em; width: auto;">
+            AI表情包工坊
+        </h1>
+        <div class="content-container">
+            <div class="form-container" id="form-container">
+                <!-- 选择表单 -->
+                <form id="my-form">
+                    <!-- 表情 -->
+                    <div class="form-group">
+                        <h3>表情：</h3>
+                        <div class = "option-container" id="expression-container"></div>
+                        <div class="more-option-container" id="expression-more-container"></div>
+                        <div class="btn-container">
+                            <div class="more-btn" id="more-button">展开选项⏷</div>
+                            <div class="quickGenerateButton" id="quick-button">立即生成-></div>
+                        </div>
+                    </div>
+                    <!-- 形象 -->
+                    <div class="form-group">
+                        <h3>形象：</h3>
+                        <div class="option-container" id="figure-container"></div>
+                    </div>
+                    <!-- 动作 -->
+                    <div class="form-group">
+                        <h3>动作：</h3>
+                        <div class="option-container" id="action-container"></div>
+                    </div>
+                    <!-- 风格 -->
+                    <div class="form-group">
+                        <h3>风格：</h3>
+                        <div class="option-container" id="style-container"></div>
+                    </div>
+                    <!-- 配文 -->
+                    <div class="form-group">
+                        <h3>配文：</h3>
+                        <div class="option-container">
+                            <label class="option-item">
+                                <input type="text" class="caption-input" placeholder="选填" maxlength="20">
+                            </label>
+                        </div>
+                    </div>
+                    <!-- 参考图 -->
+                    <div class="form-group reference-image">
+                        <div class="reference-images-container" id="reference-grid">
+                            <div class="upload-btn" id="upload-btn" onclick="document.getElementById('file-input').click()">
+                                + 添加参考图 (可选)
+                            </div>
+                            <div class="reference-loading-container invisible" id="reference-loading-container">
+                                <div class="reference-loading"></div>
+                                <div class="reference-loading-text">参考选项加载中...</div>
+                            </div>
+                        </div>
+                        <input type="file" id="file-input" accept="image/*" hidden>
+                    </div>
+                    <!-- 其他要求 -->
+                    <div class="form-group">
+                        <label class="text-container">
+                            <textarea
+                                id="text-input"
+                                rows="3"
+                                placeholder="请输入表情包的其他要求(选填)..."
+                                maxlength="100"
+                            ></textarea>
+                            <span id="char-counter" class="char-counter">0/100</span>
+                        </label>
+                    </div>
+                </form>
+                <!-- 生成按钮 -->
+                <div class="btn-container">
+                    <button class="btn" id="generate-button">🎨 生成表情包</button>
+                </div>
+                <!-- 历史记录 -->
+                <div class="history-container">
+                    <h3>📜 生成历史</h3>
+                    <div class="history-grid" id="history-grid"></div>
+                </div>
+            </div>
+            <div class="chat-container" id="chat-container">
+                <div class="chat-header">
+                    <button class="close-chat-btn" id="close-chat">
+                        <span style="display:block;width:25px;height:5px;background-color: white"></span>
+                    </button>
+                    <div class="chat-headline">
+                        <img src="../static/pics/KolorsIcon.png" alt="Kl" style="height: 75%; width: auto;margin-right: 5px;">
+                        生成结果
+                    </div>
+                </div>
+                <div class="chat-history" id="chat-history">
+                    <div class="message system-message">
+                        <div class="message-text">表情包正在生成中，请耐心等待。生成完毕后可通过下面的对话框继续修改哦。</div>
+                        <div class="message-time">EmojiWorkshop · 刚刚</div>
+                    </div>
+                </div>
+                <div class="input-area">
+                    <input type="text" id="message-input" placeholder="输入您的消息...">
+                    <button id="send-button">
+                        <svg viewBox="0 0 24 24" width="24" height="24">
+                            <line x1="4" y1="8" x2="12" y2="3" stroke="white" stroke-width="2.5" stroke-linecap="round" />
+                            <line x1="12" y1="3" x2="20" y2="8" stroke="white" stroke-width="2.5" stroke-linecap="round" />
+                            <line x1="12" y1="5" x2="12" y2="20" stroke="white" stroke-width="2.5" stroke-linecap="round" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            <!-- 展开按钮 -->
+            <div class="expand-chat-btn" id="expand-chat-btn">
+                <img src="../static/pics/DeepSeekIcon.png" alt="DS" style="height: 70%; width: auto;">
+            </div>
+        </div>
+    </div>
+    <!-- Javascript前后端交互 -->
+    <script>
+        // 应用状态变量
+        let currentReference = null; // 当前参考图
+        let selectedReferenceItem = null; // 当前选中的参考项
+        let formData = {
+            expression: null,
+            figure: null,
+            action: null,
+            style: null,
+            caption: null,
+            otherText: null,
+            referenceImage: null
+        }; // 上传后端的表单数据
+        let batchSize = 1; //每次生成的图片数量
+        let sessionId = Date.now().toString(); // 生成唯一会话ID
+        // 表情选项数据
+        const expressionOptions = {
+            basic: [
+                {value: "开心", text: "开心"},
+                {value: "伤心", text: "伤心"},
+                {value: "生气", text: "生气"},
+                {value: "害怕", text: "害怕"},
+                {value: "厌恶", text: "厌恶"},
+                {value: "惊讶", text: "惊讶"},
+                {value: "疑惑", text: "疑惑"},
+                {value: "无奈", text: "无奈"},
+                {value: "尴尬", text: "尴尬"},
+                {value: "谢谢", text: "谢谢"},
+                {value: "同意", text: "同意"},
+                {value: "否认", text: "否认"},
+                {value: "认怂", text: "认怂"},
+                {value: "安慰", text: "安慰"},
+                {value: "撒娇", text: "撒娇"},
+                {value: "其他", text: "其他", other: true}
+            ],
+            extended: [
+                {value: "微笑", text: "微笑😊"},
+                {value: "大笑", text: "大笑😄"},
+                {value: "偷笑", text: "偷笑🤭"},
+                {value: "苦笑", text: "苦笑😅"},
+                {value: "笑哭", text: "笑哭😂"},
+                {value: "咧嘴笑", text: "露齿笑😁"},
+                {value: "眯眼笑", text: "眯眼笑😆"},
+                {value: "得意的笑", text: "得意的笑😏"},
+                {value: "流泪", text: "流泪😢"},
+                {value: "大哭", text: "大哭😭"},
+                {value: "失望", text: "失望😞"},
+                {value: "不满", text: "不满☹️"},
+                {value: "叹气", text: "叹气‍😮‍💨"},
+                {value: "怒视", text: "怒视😡"},
+                {value: "皱眉", text: "皱眉😠"},
+                {value: "咬牙", text: "咬牙😬"},
+                {value: "冷漠", text: "冷漠😐"},
+                {value: "傲慢", text: "傲慢😤"},
+                {value: "尖叫", text: "尖叫😱"},
+                {value: "呆滞", text: "呆滞😦"},
+                {value: "冷汗", text: "冷汗😰"},
+                {value: "冷脸", text: "冷脸🥶"},
+                {value: "撇嘴", text: "撇嘴😕"},
+                {value: "呕吐", text: "呕吐🤮"},
+                {value: "吐舌", text: "吐舌😛"},
+                {value: "嫌弃", text: "嫌弃😒"},
+                {value: "冷笑", text: "冷笑🙂"},
+                {value: "翻白眼", text: "翻白眼🙄"},
+                {value: "张嘴", text: "张嘴😮"},
+                {value: "瞪眼", text: "瞪眼😲"},
+                {value: "挑眉", text: "挑眉🤨"},
+                {value: "愣住", text: "愣住😳"},
+                {value: "滑稽", text: "滑稽🤪"},
+                {value: "亲亲", text: "亲亲😗"},
+                {value: "飞吻", text: "飞吻😘"},
+                {value: "好吃", text: "好吃😋"},
+                {value: "安静", text: "安静🤫"},
+                {value: "闭嘴", text: "闭嘴🤐"},
+                {value: "思考", text: "思考🤔"},
+                {value: "担心", text: "担心😟"},
+                {value: "晕眩", text: "晕眩😵"},
+                {value: "困倦", text: "困倦😪"},
+                {value: "无语", text: "无语😑"},
+                {value: "花痴", text: "花痴😍"},
+                {value: "崇拜", text: "崇拜🤩"},
+                {value: "委屈", text: "委屈🥺"},
+                {value: "流口水", text: "流口水🤤"},
+                {value: "打哈欠", text: "打哈欠🥱"}
+            ]
+        };
+        // 形象选项数据
+        const figureOptions = [
+            {value: "小猫", text: "小猫"},
+            {value: "小狗", text: "小狗"},
+            {value: "小鼠", text: "小鼠"},
+            {value: "小熊", text: "小熊"},
+            {value: "狐狸", text: "狐狸"},
+            {value: "兔子", text: "兔子"},
+            {value: "企鹅", text: "企鹅"},
+            {value: "小恐龙", text: "小恐龙"},
+            {value: "独角兽", text: "独角兽"},
+            {value: "小朋友", text: "小朋友"},
+            {value: "圣诞老人", text: "圣诞老人"},
+            {value: "其他", text: "其他", other: true}
+        ];
+        // 动作选项数据
+        const actionOptions = [
+            {value: "点头", text: "点头"},
+            {value: "摇头", text: "摇头"},
+            {value: "扭头", text: "扭头"},
+            {value: "歪头", text: "歪头"},
+            {value: "抱头", text: "抱头"},
+            {value: "挠头", text: "挠头"},
+            {value: "敬礼", text: "敬礼"},
+            {value: "缩颈", text: "缩颈"},
+            {value: "扶额", text: "扶额"},
+            {value: "鼓掌", text: "鼓掌"},
+            {value: "比耶", text: "比耶"},
+            {value: "比心", text: "比心"},
+            {value: "抱拳", text: "抱拳"},
+            {value: "捂脸", text: "捂脸"},
+            {value: "搓手", text: "搓手"},
+            {value: "挥手", text: "挥手"},
+            {value: "摊手", text: "摊手"},
+            {value: "干杯", text: "干杯"},
+            {value: "OK手势", text: "OK手势"},
+            {value: "竖中指", text: "竖中指"},
+            {value: "竖大拇指", text: "竖大拇指"},
+            {value: "拥抱", text: "拥抱"},
+            {value: "叉腰", text: "叉腰"},
+            {value: "耸肩", text: "耸肩"},
+            {value: "鞠躬", text: "鞠躬"},
+            {value: "后仰", text: "后仰"},
+            {value: "跳跃", text: "跳跃"},
+            {value: "跺脚", text: "跺脚"},
+            {value: "抱膝", text: "抱膝"},
+            {value: "后退", text: "后退"},
+            {value: "颤抖", text: "颤抖"},
+            {value: "紧绷", text: "紧绷"},
+            {value: "蜷缩", text: "蜷缩"},
+            {value: "鸡皮疙瘩", text: "鸡皮疙瘩"},
+            {value: "其他", text: "其他", other: true}
+        ];
+        // 风格选项数据
+        const styleOptions = [
+            {value: "卡通", text: "卡通"},
+            {value: "漫画", text: "漫画"},
+            {value: "萌系", text: "萌系"},
+            {value: "极简", text: "极简"},
+            {value: "真实", text: "真实"},
+            {value: "抽象", text: "抽象"},
+            {value: "复古", text: "复古"},
+            {value: "中国风", text: "中国风"},
+            {value: "水墨风", text: "水墨风"},
+            {value: "像素风", text: "像素风"},
+            {value: "3D渲染", text: "3D渲染"},
+            {value: "赛博朋克", text: "赛博朋克"},
+            {value: "其他", text: "其他", other: true}
+        ];
+        // DOM元素引用
+        const formContainer = document.getElementById('form-container');
+        const myForm = document.getElementById('my-form');
+        const moreBtn = document.getElementById('more-button');
+        const quickBtn = document.getElementById('quick-button');
+        const textInput = document.getElementById('text-input');
+        const charCounter = document.getElementById('char-counter');
+        const referenceGrid = document.getElementById('reference-grid');
+        const uploadBtn = document.getElementById('upload-btn');
+        const referenceLoadingContainer = document.getElementById('reference-loading-container');
+        const fileInput = document.getElementById('file-input');
+        const generateButton = document.getElementById('generate-button');
+        const historyGrid = document.getElementById('history-grid');
+        const chatContainer = document.getElementById('chat-container');
+        const closeChatBtn = document.getElementById('close-chat');
+        const chatHistory = document.getElementById('chat-history');
+        const messageInput = document.getElementById('message-input');
+        const sendButton = document.getElementById('send-button');
+        const expandChatBtn = document.getElementById('expand-chat-btn');
+        // 初始化页面
+        document.addEventListener('DOMContentLoaded', function() {
+            //初始化表单选项
+            initOptions();
+            // 给元素绑定相关事件
+            // 快速生成按钮点击事件
+            quickBtn.addEventListener('click',function (){
+                let expression = "";
+                // 获取表单数据
+                const checkedRadio = document.querySelector('input[name="expression"]:checked');
+                if(checkedRadio){
+                    if(checkedRadio.value === "其他"){
+                        expression = checkedRadio.closest('.option-item').querySelector('.other-input')?.value;
+                    }else{
+                        expression = checkedRadio.value;
+                    }
+                    if(expression){
+                        console.log("🎨 立即生成");
+                        formData.expression = expression;
+                        myForm.requestSubmit();//提交表单
+                    }else{
+                        alert("请输入其他表情");
+                        formContainer.scrollTop = 0;//返回顶部
+                    }
+                }else{
+                    alert("请选择表情");
+                    formContainer.scrollTop = 0;
+                }
+            });
+            // 生成按钮点击事件
+            generateButton.addEventListener('click',function (){
+                let expression = "";
+                // 获取表单数据
+                const checkedRadio = document.querySelector('input[name="expression"]:checked');
+                if(checkedRadio){
+                    if(checkedRadio.value === "其他"){
+                        expression = checkedRadio.closest('.option-item').querySelector('.other-input')?.value;
+                    }else{
+                        expression = checkedRadio.value;
+                    }
+                    if(expression){
+                        console.log("🎨 生成表情包");
+                        //获取表单数据
+                        formData.expression = expression;
+                        formData.figure = getRadioValue("figure");
+                        formData.action = getRadioValue("action");
+                        formData.style = getRadioValue("style");
+                        formData.caption = document.querySelector('.caption-input').value.trim() || "";
+                        formData.otherText = textInput.value.trim() || "";
+                        myForm.requestSubmit();//提交表单
+                    }else{
+                        alert("请输入其他表情");
+                        formContainer.scrollTop = 0;
+                    }
+                }else{
+                    alert("请选择表情");
+                    formContainer.scrollTop = 0;
+                }
+            });
+            // 展开/收起按钮点击事件
+            moreBtn.addEventListener('click',function (){
+                const optionContainer = document.querySelector('.more-option-container');
+                optionContainer.classList.toggle('show');
+                if (optionContainer.classList.contains('show')) {
+                    moreBtn.textContent = '收起选项⏶';
+                } else {
+                    moreBtn.textContent = '展开选项⏷';
+                }
+            });
+            // 文件上传处理
+            fileInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];//获取上传文件
+                if (file) {
+                    const reader = new FileReader();//创建读取器
+                    reader.onload = (event) => {
+                        // 移除之前的选中状态
+                        if (selectedReferenceItem) {
+                            selectedReferenceItem.classList.remove('selected');
+                        }
+                        // 设置新选中状态
+                        uploadBtn.classList.add('selected');
+                        selectedReferenceItem = uploadBtn;
+                        //更新参考项
+                        currentReference = {
+                            type: 'file',
+                            data: event.target.result
+                        };//reader加载时将上传文件更新为当前参考图
+                        formData.referenceImage = currentReference;
+                        console.log("上传图片：", reader.result);
+                        renderUploadImage();//渲染上传图片
+                    };
+                    reader.readAsDataURL(file);//如果是上传文件，读取文件内容
+                    this.value = ''; // 清空输入值
+                }
+            });
+            // 文本框输入事件
+            textInput.addEventListener('input',function (){
+                const maxLength = parseInt(this.getAttribute('maxlength'), 10) || 100; // 添加默认值
+                const currentLength = this.value.length;
+                // 更新计数器显示
+                charCounter.textContent = `${currentLength}/${maxLength}`;
+                // 处理超出限制的情况
+                if (currentLength > maxLength) {
+                    charCounter.classList.add('limit-exceeded');
+                    // 可选：自动截断文本
+                    this.value = this.value.substring(0, maxLength);
+                } else {
+                    charCounter.classList.remove('limit-exceeded');
+                }
+
+            });
+            // expression的单选按钮改变时事件处理
+            document.querySelectorAll('input[name="expression"]').forEach(radio => {
+                radio.addEventListener('change', function() {
+                    // 获取表单数据
+                    const checkedRadio = document.querySelector('input[name="expression"]:checked');
+                    let expression = "";
+                    if(checkedRadio) {
+                        expression = checkedRadio.value;
+                        if (expression) {
+                            generateReferenceOptions(expression);//生成表情参考图
+                        }
+                    }
+                });
+            });
+            // 参考图选项点击事件处理
+            referenceGrid.addEventListener('click', (e) => {
+                const item = e.target.closest('.reference-item');//获取点击的参考项
+                if (item) {
+                    // 检查点击的是否是已选中的元素
+                    const isSelected = item.classList.contains('selected');
+                    // 移除之前的选中状态
+                    if (selectedReferenceItem) {
+                        selectedReferenceItem.classList.remove('selected');
+                    }
+                    // 如果点击的是已选中的元素，则取消选中
+                    if (isSelected) {
+                        selectedReferenceItem = null;
+                        currentReference = null;
+                        formData.referenceImage = currentReference;
+                    } else {
+                        // 否则选中该元素
+                        item.classList.add('selected');
+                        selectedReferenceItem = item;
+                        // 更新参考图
+                        currentReference = {
+                            type: 'url',
+                            data: item.querySelector('img').src
+                        };
+                        formData.referenceImage = currentReference;
+                    }
+                }
+            });
+            // 表单提交事件处理
+            myForm.addEventListener('submit', function(e) {
+                e.preventDefault(); // 阻止默认提交
+                generateButton.disabled = true; //禁用生成按钮
+                console.log('表单数据：', formData); //打印表单数据
+                // 激活聊天区域
+                activateChat();
+                // 初始化聊天
+                resetConversation();
+                initConversation();
+            });
+            // 聊天区域关闭按钮事件
+            closeChatBtn.addEventListener('click', function() {
+                chatContainer.classList.remove('active');//移除激活状态
+                expandChatBtn.classList.add('visible');//展开按钮可视
+            });
+            // 展开按钮点击事件
+            expandChatBtn.addEventListener('click',activateChat);
+            // 发送消息处理
+            sendButton.addEventListener('click', sendMessage);
+            // 输入框回车事件
+            messageInput.addEventListener('keypress', enterMessage);
+        });
+        // 生成选项的函数
+        function generateOptions(containerId, options, groupName, itemsPerRow = 8) {
+            const container = document.getElementById(containerId);//获取相应容器
+            if (!container) return;
+            container.innerHTML = '';
+            // 将选项分成每行 itemsPerRow 个
+            const rows = [];
+            for (let i = 0; i < options.length; i += itemsPerRow) {
+                rows.push(options.slice(i, i + itemsPerRow));
+            }
+            // 生成每行的HTML
+            rows.forEach(row => {
+                const rowDiv = document.createElement('div');
+                rowDiv.className = 'options-row';
+                //生成每个选项
+                row.forEach(option => {
+                    const label = document.createElement('label');
+                    label.className = 'option-item';
+                    const input = document.createElement('input');
+                    input.type = 'radio';//单选类型
+                    input.name = groupName;
+                    input.value = option.value;
+                    if (option.required) input.required = true;
+                    label.appendChild(input);
+                    label.appendChild(document.createTextNode(option.text));
+                    if (option.other) {
+                        const otherInput = document.createElement('input');
+                        otherInput.className = 'other-input';
+                        otherInput.maxLength = 10;
+                        otherInput.placeholder = '请输入...';
+                        label.appendChild(otherInput);
+                    }
+                    rowDiv.appendChild(label);
+                });
+                container.appendChild(rowDiv);
+            });
+        }
+        // 初始化所有选项函数
+        function initOptions() {
+            // 生成表情选项（基础部分）
+            generateOptions('expression-container', expressionOptions.basic, 'expression', 16);
+            // 生成表情选项（扩展部分）
+            generateOptions('expression-more-container', expressionOptions.extended, 'expression', 8);
+            // 生成形象选项
+            generateOptions('figure-container', figureOptions, 'figure', 13);
+            // 生成动作选项
+            generateOptions('action-container', actionOptions, 'action', 9);
+            // 生成风格选项
+            generateOptions('style-container', styleOptions, 'style', 13);
+        }
+        // 获取选项值函数
+        function getRadioValue(inputName){
+            // 获取表单数据
+            const checkedRadio = document.querySelector(`input[name="${inputName}"]:checked`);
+            let radioValue = "";
+            if(checkedRadio) {
+                if (checkedRadio.value === "其他") { //获取其他输入框中的值
+                    radioValue = checkedRadio.closest('.option-item').querySelector('.other-input')?.value || "";
+                } else {
+                    radioValue = checkedRadio.value;
+                }
+            }
+            return radioValue;
+        }
+        // 生成参考图选项
+        async function generateReferenceOptions(expressionKey) {
+            const container = document.querySelector('.reference-images-container');
+            //移除之前的参考图
+            while (container.children.length > 2) {
+                container.removeChild(container.lastChild);
+            }
+            referenceLoadingContainer.classList.remove('invisible');//加载容器可视
+            try {
+                // 向后端"/reference"路由发送POST请求
+                const response = await fetch('/reference', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ expression: expressionKey })
+                });
+                // 如果返回状态不是200则抛出错误
+                if (!response.ok) {
+                    throw new Error("请求失败，返回状态: " + response.status);
+                }
+                //获取参考项
+                const referenceOptions = await response.json();
+                //如果参考图选项不为空，则添加到容器中显示
+                if (referenceOptions) {
+                    referenceOptions.forEach(option => {
+                        const wrapper = document.createElement('div');
+                        wrapper.className = 'reference-item';
+                        const img = document.createElement('img');
+                        img.src = option;
+                        wrapper.appendChild(img);
+                        container.appendChild(wrapper);
+                    });
+                }
+            } catch (error) {
+                console.error("请求出错：", error);
+            } finally {
+                referenceLoadingContainer.classList.add('invisible');//加载容器不可视
+            }
+        }
+        // 渲染上传图片
+        function renderUploadImage(){
+            if(currentReference.type === 'file'){
+                //更新上传按钮绑定事件
+                uploadBtn.onclick = () => {
+                    if (selectedReferenceItem) {
+                        selectedReferenceItem.classList.remove('selected'); //移除历史项选中
+                    }
+                    selectedReferenceItem = uploadBtn;
+                    uploadBtn.classList.add('selected');
+                    // 更新参考图
+                    currentReference = {
+                        type: 'file',
+                        data: uploadBtn.querySelector('img').src
+                    };
+                    formData.referenceImage = currentReference;
+                };
+                //加入上传图片
+                uploadBtn.innerHTML = ``;
+                const img = document.createElement('img');
+                img.src = currentReference.data;
+                //加入删除按钮
+                const removeBtn = document.createElement('div');
+                removeBtn.className = 'remove-btn';
+                removeBtn.innerHTML = '×';
+                //删除按钮点击事件
+                removeBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    uploadBtn.innerHTML = `+ 添加参考图 (可选)`;
+                    if (uploadBtn.classList.contains('selected')) {
+                        uploadBtn.classList.remove('selected');
+                        selectedReferenceItem = null;
+                        currentReference = null;
+                        formData.referenceImage = currentReference;
+                    }
+                    uploadBtn.onclick = () => {
+                        fileInput.click();
+                    };
+                };
+                uploadBtn.appendChild(img);
+                uploadBtn.appendChild(removeBtn);
+            }
+        }
+        // 激活聊天函数
+        function activateChat() {
+            chatContainer.classList.add('active');//激活聊天区域
+            expandChatBtn.classList.remove('visible');//展开按钮不可见
+        }
+        // 发送消息处理函数
+        function sendMessage() {
+            //获取用户输入信息
+            const message = messageInput.value.trim();
+            if (!message) return;
+            // 添加用户消息
+            displayMessage(message, "user");
+            //更新参考图为最近生成的图片
+            currentReference = {
+                type: 'url',
+                data: historyGrid.querySelector('.meme-img:last-of-type')?.src
+            };
+            // 将消息发送给DeepSeek
+            callDeepSeekStreaming(message);
+            // 清空输入框
+            messageInput.value = '';
+        }
+        //enter键发送消息处理
+        function enterMessage(e){
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        }
+        // 显示消息到聊天框
+        function displayMessage(content, role) {
+            const messageElement = document.createElement('div');
+            messageElement.classList.add('message');
+            //确定消息样式类型
+            if (role === "user") {
+                messageElement.classList.add('user-message');
+            } else {
+                messageElement.classList.add('system-message');
+            }
+            //添加文字
+            const textContainer = document.createElement('div');
+            textContainer.classList.add('message-text');
+            textContainer.textContent = content
+            messageElement.appendChild(textContainer);
+            // 添加时间戳
+            const messageTime = document.createElement('div');
+            messageTime.classList.add('message-time');
+            const now = new Date();
+            const timeString = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+            messageTime.innerHTML = `${role} · ${timeString}`
+            messageElement.appendChild(messageTime);
+            //添加到聊天记录
+            chatHistory.appendChild(messageElement);
+            // 滚动到底部
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+            return textContainer;
+        }
+        // 重置对话函数
+        function resetConversation() {
+            sessionId = Date.now().toString();//更新会话ID
+            chatHistory.innerHTML = `
+                <div class="message system-message">
+                    <div class="message-text">表情包正在生成中，请耐心等待。生成完毕后可通过下面的对话框继续修改哦。</div>
+                    <div class="message-time">EmojiWorkshop · 刚刚</div>
+                </div>`;//重置聊天记录
+        }
+        // 对话初始化函数
+        function initConversation() {
+            // 将初始表单转换为消息
+            const initialMessage = [
+                formData.expression && `表情：${formData.expression}`,
+                formData.figure && `形象：${formData.figure}`,
+                formData.action && `动作：${formData.action}`,
+                formData.style && `风格：${formData.style}`,
+                formData.otherText && `其他要求：${formData.otherText}`,
+            ]
+            .filter(Boolean)  // 自动移除空值(false/null/undefined/空字符串)
+            .join('\n');     // 用换行符连接
+            // 显示初始消息
+            displayMessage(initialMessage,"user");
+            // 调用DeepSeek,开启新一轮对话
+            callDeepSeekStreaming(initialMessage,true);
+        }
+        // 流式调用DeepSeek
+        async function callDeepSeekStreaming(message,init=false) {
+            sendButton.disabled = true;
+            generateButton.disabled = true;//禁用输入
+            messageInput.removeEventListener('keypress', enterMessage);
+            let textContainer = displayMessage("", "DeepSeek");
+            try {
+                const bodyData = {
+                    session_id: sessionId,
+                    message: message
+                };
+                // 当配文存在时添加caption_text字段
+                if(formData.caption) {
+                    bodyData.caption_text = formData.caption
+                }
+                // 当新一轮对话且formData.referenceImage存在时添加reference_img字段
+                if(init && formData.referenceImage){
+                    bodyData.reference_img = formData.referenceImage;
+                }
+                // 当不是新对话且currentReference存在时添加reference_img字段
+                if (!init && currentReference) {
+                    bodyData.reference_img = currentReference;
+                }
+                // 向后端'/stream_chat'路由发送POST请求
+                const response = await fetch("/stream_chat", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify(bodyData)
+                });
+                //如果响应状态不是200抛出错误
+                if (!response.ok) {
+                    throw new Error(`请求失败: ${response.status}`);
+                }
+                // 创建解析器
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+                let buffer = "";
+                let hasPrompt = false; // 跟踪是否有提示词
+                // 解析后端返回的数据流
+                while (true) {
+                    const { done, value } = await reader.read();
+                    // 读取结束退出
+                    if (done) break;
+                    // 将解码的信息添加到缓冲器
+                    buffer += decoder.decode(value, { stream: true });
+                    // 处理完整的事件
+                    let eventEndIndex;
+                    while ((eventEndIndex = buffer.indexOf("\n\n")) !== -1) {
+                        const eventData = buffer.substring(0, eventEndIndex);
+                        buffer = buffer.substring(eventEndIndex + 2);
+                        // 解析事件
+                        const lines = eventData.split('\n');
+                        let eventType = 'message';
+                        let eventContent = '';
+                        for (const line of lines) {
+                            if (line.startsWith('event: ')) {
+                                eventType = line.substring(7);
+                            } else if (line.startsWith('data: ')) {
+                                eventContent += line.substring(6);
+                            }
+                        }
+                        // 处理不同事件类型
+                        switch (eventType) {
+                            case 'message':
+                                // 普通聊天消息
+                                textContainer.textContent += eventContent;
+                                textContainer.scrollIntoView({ behavior: 'smooth', block: 'end' });
+                                break;
+                            case 'prompt_ready':
+                                // 提示词就绪事件
+                                hasPrompt = (eventContent === 'true');
+                                break;
+                            case 'end':
+                                // 结束事件，退出循环
+                                break;
+                        }
+                    }
+                }
+                chatHistory.scrollTop = chatHistory.scrollHeight;// 滚动到底部
+                // 如果有提示词，调用生成表情包函数
+                if (hasPrompt) {
+                    addLoading();// 显示加载动画
+                    await generateMeme(sessionId);// 生成表情包
+                }
+            } catch (error) {
+                console.error("流式请求出错:", error);
+                textContainer.textContent = "请求失败，请重试";
+            } finally {
+                // 恢复UI状态
+                sendButton.disabled = false;
+                generateButton.disabled = false;
+                messageInput.addEventListener('keypress', enterMessage);
+            }
+        }
+        // 生成表情包函数
+        async function generateMeme(cSessionId, retryCount = 0) {
+            const MAX_RETRIES = 10; // 最大重传次数
+            const RETRY_DELAY = 2000; // 重传间隔为2秒
+            sendButton.disabled = true;
+            generateButton.disabled = true;
+            messageInput.removeEventListener('keypress', enterMessage);
+            try {
+                // 向后端"/generate_img"路由发送POST请求
+                const response = await fetch("/generate_img", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({session_id: cSessionId})
+                });
+                // 打印响应内容，检查是否为正确的 JSON
+                console.log("Response:", response);
+                // 如果响应状态为200，生成完成
+                if (response.status === 200) {
+                    // 尝试解析返回的 JSON 数据
+                    const result = await response.json();
+                    const img_urls = result["image_url"];
+                    // 显示表情包图片
+                    addGenerateResult(img_urls);
+                }
+                // 如果响应状态为202，正在生成，稍后重试
+                else if (response.status === 202) {
+                    // 正在生成中，稍后重试
+                    if (retryCount < MAX_RETRIES) {
+                        await new Promise(resolve => setTimeout(resolve, RETRY_DELAY));
+                        await generateMeme(sessionId, retryCount + 1);
+                    } else {
+                        throw new Error("图片生成超时");
+                    }
+                }
+                // 其他响应状态抛出错误
+                else {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || '图片生成失败');
+                }
+            } catch (error) {
+                console.error("请求出错：", error);
+                addGenerateResult(['../static/pics/failed.png']);//显示请求失败图片
+            } finally {
+                // 恢复UI状态
+                generateButton.disabled = false;
+                sendButton.disabled = false;
+                messageInput.addEventListener('keypress',enterMessage);
+            }
+        }
+        // 添加加载动画
+        function addLoading(){
+            // 创建新元素
+            const messageElement = document.createElement('div');
+            messageElement.classList.add('message', 'system-message');
+            const now = new Date();
+            const timeString = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+            messageElement.innerHTML = `
+                <div class="result-grid">
+                    <div class="meme-container">
+                        <img class="meme-img" src="../static/pics/loading.gif" alt="加载中">
+                    </div>
+                </div>
+                <div class="message-time">Kolors · ${timeString}</div>`;
+            chatHistory.appendChild(messageElement);// 追加到容器末尾
+            chatHistory.scrollTop = chatHistory.scrollHeight;// 滚动到容器底部
+        }
+        // 添加生成结果到聊天记录
+        function addGenerateResult(imgUrls) {
+            // 获得聊天记录中最后一个结果
+            const resultGrids = chatHistory.querySelectorAll('.result-grid');
+            const lastResultGrid = resultGrids[resultGrids.length - 1];
+            lastResultGrid.innerHTML = ``;
+            const newItems = [];
+            // 逐一创建图像块
+            for (let i = 0; i < batchSize; i++) {
+                const imgUrl = imgUrls[i];
+                console.log("imgUrl:",imgUrl);
+                const imageContainer = createDownloadableImage(imgUrl);
+                newItems.push(imageContainer);//加入到新的项中
+            }
+            lastResultGrid.append(...newItems);//将生成的新项逐一加入到结果区域显示
+            updateHistory(newItems);//更新历史项
+        }
+        // 创建可下载的图像
+        function createDownloadableImage(src) {
+            const container = document.createElement('div');
+            container.className = 'meme-container';//创建显示容器
+            const img = document.createElement('img');
+            img.className = 'meme-img';
+            img.src = src;//创建图像
+            const overlay = document.createElement('div');
+            overlay.className = 'download-overlay';//创建下载层
+            const downloadBtn = document.createElement('div');
+            downloadBtn.className = 'download-btn';
+            downloadBtn.innerHTML = `
+                <svg viewBox="0 0 24 24">
+                    <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/>
+                </svg>
+            `;//创建下载按钮
+            downloadBtn.onclick = (e) => {
+                e.stopPropagation();
+                downloadImage(src);
+            };//点击下载按钮时下载图像
+            // 添加到容器
+            overlay.appendChild(downloadBtn);
+            container.appendChild(img);
+            container.appendChild(overlay);
+            return container;//返回容器
+        }
+        // 下载图像
+        function downloadImage(url) {
+            // 创建虚拟链接
+            const link = document.createElement('a');
+            link.href = url;
+            // 生成文件名
+            const timestamp = new Date().getTime();
+            link.download = `meme-${timestamp}.png`;
+            document.body.appendChild(link);
+            link.click();//模拟点击触发下载
+            document.body.removeChild(link);
+        }
+        // 更新历史记录
+        function updateHistory(newItems) {
+            //生成历史项
+            newItems.forEach(container => {
+                const clone = container.cloneNode(true);
+                clone.classList.add('history-item');//添加历史项样式
+                // 移除下载相关元素
+                const overlay = clone.querySelector('.download-overlay');
+                if (overlay) overlay.remove();
+                historyGrid.insertBefore(clone, historyGrid.firstChild);//将新的历史项插入到历史记录的开头
+            });
+            // 保持最多12条历史记录
+            while (historyGrid.children.length > 12) {
+                historyGrid.removeChild(historyGrid.lastChild);
+            }
+        }
+    </script>
+</body>
+</html>

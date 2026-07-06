@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+*.egg
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Environment
+venv/
+env/
+.venv
+.env
+
+# OS
+.DS_Store
+Thumbs.db
+
+# API Keys (keep example but not real keys)
+.env.local
+secrets.py
